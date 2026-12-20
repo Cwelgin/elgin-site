@@ -10,25 +10,30 @@ Squarespace HTML:
 <div class="elgin-feature-image" data-id="JOT003"></div>
 <div class="elgin-feature-image" data-id="JOT004"></div>
 
-FEATURES:
-- Vertically stacked artwork cards
-- Centered artwork images
-- Maximum image dimensions: 600 x 600px
-- Original image proportions preserved
-- Centered title strip below each image
-- Border around each complete card
-- Image opens artwork page in a new tab
-- Supports multiple artwork IDs
+LAYOUT:
+- Overall card maximum width: 800px
+- Image maximum width: 600px
+- Image maximum height: 600px
+- Image centered
+- Title centered below image
+- Title maximum width: 800px
+- Multiple vertically stacked artworks
+- Clicking image opens artwork page
+
+DATA:
 - Google Sheets artwork lookup
-- Squarespace dynamic page initialization
+- Existing image retrieval
+- Existing URL and title retrieval
 
 ============================================================
 */
 
 (function () {
+
     "use strict";
 
-    const API_URL = "https://script.google.com/macros/s/AKfycbwsxbrVU3irqM75ymKLk4tsevplEDWWUUXKzLI6xHpn-psauODtWKghJyM2mqQS2ij0/exec";
+    const API_URL =
+        "https://script.google.com/macros/s/AKfycbwsxbrVU3irqM75ymKLk4tsevplEDWWUUXKzLI6xHpn-psauODtWKghJyM2mqQS2ij0/exec";
 
     const SELECTOR = ".elgin-feature-image";
 
@@ -44,93 +49,155 @@ FEATURES:
 
     function addStyles() {
 
-        if (document.getElementById(STYLE_ID)) return;
+        let style = document.getElementById(STYLE_ID);
 
-        const style = document.createElement("style");
-        style.id = STYLE_ID;
+        if (!style) {
+            style = document.createElement("style");
+            style.id = STYLE_ID;
+            document.head.appendChild(style);
+        }
 
         style.textContent = `
 
+            /* OUTER CARD: maximum 800px */
+
             .elgin-feature-image {
-                width: 100%;
-                margin: 0 0 10px;
-                padding: 0;
-                box-sizing: border-box;
+                display: block !important;
+                width: 100% !important;
+                max-width: 800px !important;
+                margin: 0 auto 10px !important;
+                padding: 0 !important;
+                box-sizing: border-box !important;
+                visibility: visible;
             }
+
+
+            /* INNER CONTAINER */
 
             .elgin-feature-image-inner {
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                box-sizing: border-box;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+
+                width: 100% !important;
+                max-width: 800px !important;
+
+                margin: 0 auto !important;
+                padding: 0 !important;
+                gap: 0 !important;
+
+                box-sizing: border-box !important;
+
                 border: 1px solid #d8d8d8;
-                padding: 0;
-                gap: 0;
             }
 
+
+            /* IMAGE CONTAINER: maximum 600px */
+
             .elgin-feature-image-link {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                width: 100%;
-                max-width: 100%;
-                text-decoration: none;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+
+                width: 100% !important;
+                max-width: 600px !important;
+
+                margin: 0 auto !important;
+                padding: 0 !important;
+
+                box-sizing: border-box !important;
+
+                text-decoration: none !important;
                 cursor: pointer;
-                box-sizing: border-box;
             }
+
+
+            /* IMAGE: maximum 600 x 600px */
 
             .elgin-feature-image .elgin-feature-image-artwork {
                 display: block !important;
+
                 width: auto !important;
                 height: auto !important;
-                max-width: min(100%, 600px) !important;
+
+                max-width: 100% !important;
                 max-height: 600px !important;
+
+                margin: 0 auto !important;
+                padding: 0 !important;
+
                 object-fit: contain !important;
+
                 flex: 0 1 auto !important;
+
+                box-sizing: border-box !important;
             }
 
+
+            /* TITLE: maximum 800px */
+
             .elgin-feature-image-title {
-                width: 100%;
-                box-sizing: border-box;
-                margin: 0;
-                padding: 10px 12px;
+                display: block !important;
+
+                width: 100% !important;
+                max-width: 800px !important;
+
+                box-sizing: border-box !important;
+
+                margin: 0 !important;
+                padding: 10px 12px !important;
+
                 border-top: 1px solid #d8d8d8;
-                text-align: center;
+
+                text-align: center !important;
                 font-weight: normal;
             }
 
+
+            /* STATUS */
+
             .elgin-feature-image-status {
+                width: 100%;
+                box-sizing: border-box;
+
                 margin: 12px;
                 font-size: 13px;
                 line-height: 1.5;
             }
+
+
+            /* KEYBOARD ACCESSIBILITY */
 
             .elgin-feature-image-link:focus-visible {
                 outline: 2px solid currentColor;
                 outline-offset: 4px;
             }
 
+
+            /* MOBILE */
+
             @media screen and (max-width: 767px) {
 
                 .elgin-feature-image {
-                    margin-bottom: 8px;
+                    margin-bottom: 8px !important;
+                }
+
+                .elgin-feature-image-link {
+                    max-width: 600px !important;
                 }
 
                 .elgin-feature-image .elgin-feature-image-artwork {
-                    max-width: min(100%, 600px) !important;
+                    max-width: 100% !important;
                     max-height: 600px !important;
                 }
 
                 .elgin-feature-image-title {
-                    padding: 10px 8px;
+                    padding: 10px 8px !important;
                 }
 
             }
 
         `;
-
-        document.head.appendChild(style);
     }
 
 
@@ -205,17 +272,12 @@ FEATURES:
                 window.clearTimeout(timeout);
 
                 try {
-
                     delete window[callbackName];
-
                 } catch (error) {
-
                     window[callbackName] = undefined;
-
                 }
 
                 script.remove();
-
             }
 
 
@@ -303,11 +365,8 @@ FEATURES:
                 const pieces = part.trim().split(/\s+/);
 
                 return {
-
                     url: pieces[0],
-
                     width: parseInt(pieces[1], 10) || 0
-
                 };
 
             }).sort((a, b) => b.width - a.width)[0];
@@ -321,9 +380,7 @@ FEATURES:
 
 
         return candidates.length
-
             ? new URL(candidates[0], sourcePage).href
-
             : "";
 
     }
@@ -373,7 +430,7 @@ FEATURES:
             );
 
 
-            // Select actual Squarespace gallery blocks.
+            // Find actual Squarespace gallery blocks.
 
             const galleryBlocks = Array.from(
 
@@ -406,7 +463,7 @@ FEATURES:
                 galleryBlocks[galleryBlocks.length - 1];
 
 
-            // Limit selection to the gallery's own image slides.
+            // Select images from that gallery only.
 
             const gallery = finalGallery.querySelector(
 
@@ -497,7 +554,7 @@ FEATURES:
         inner.className = "elgin-feature-image-inner";
 
 
-        // Image link
+        // IMAGE LINK
 
         const imageLink = document.createElement("a");
 
@@ -520,7 +577,7 @@ FEATURES:
         );
 
 
-        // Artwork image
+        // ARTWORK IMAGE
 
         const image = document.createElement("img");
 
@@ -552,7 +609,7 @@ FEATURES:
         inner.appendChild(imageLink);
 
 
-        // Title strip
+        // TITLE BELOW IMAGE
 
         if (artwork.title) {
 
@@ -567,7 +624,7 @@ FEATURES:
         }
 
 
-        // Insert completed card
+        // INSERT COMPLETED CARD
 
         container.replaceChildren(inner);
 
@@ -599,13 +656,9 @@ FEATURES:
         if (!id) {
 
             showStatus(
-
                 container,
-
                 "ELGIN Gallery Image Feature: add a data-id to this block.",
-
                 true
-
             );
 
             console.error(
@@ -684,16 +737,12 @@ FEATURES:
 
 
             showStatus(
-
                 container,
-
                 "ELGIN gallery image " +
                 id +
                 " could not load: " +
                 error.message,
-
                 true
-
             );
 
 
@@ -806,4 +855,3 @@ FEATURES:
 
 
 })();
-
