@@ -52,13 +52,9 @@ The image opens the artwork page in a new tab.
                 cursor: pointer;
             }
 .elgin-feature-image .elgin-feature-image-artwork {
-    display: block !important;
-    width: auto !important;
-    height: auto !important;
-    max-width: 600px !important;
-    max-height: 600px !important;
-    object-fit: contain !important;
-}
+                     max-width: 100% !important;
+                     max-height: 600px !important;
+                }
 
             .elgin-feature-image-title {
                 margin: 18px 0 0;
@@ -399,4 +395,3 @@ The image opens the artwork page in a new tab.
     window.setTimeout(initializeAll, 3000);
 
 })();
-
