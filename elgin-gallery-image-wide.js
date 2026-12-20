@@ -52,13 +52,14 @@ The image opens the artwork page in a new tab.
                 cursor: pointer;
             }
 
-            .elgin-feature-image-artwork {
-                display: block;
-                width: auto;
-                height: auto;
-                max-width: min(100%, 600px);
-                max-height: 600px;
-                object-fit: contain;
+            .elgin-feature-image .elgin-feature-image-artwork {
+                display: block !important;
+                width: auto !important;
+                height: auto !important;
+                max-width: min(100%, 600px) !important;
+                max-height: 600px !important;
+                object-fit: contain !important;
+                flex: 0 1 auto !important;
             }
 
             .elgin-feature-image-title {
@@ -83,9 +84,9 @@ The image opens the artwork page in a new tab.
                     padding: 6px 8px 20px;
                 }
 
-                .elgin-feature-image-artwork {
-                    max-width: 100%;
-                    max-height: 600px;
+                .elgin-feature-image .elgin-feature-image-artwork {
+                    max-width: min(100%, 600px) !important;
+                    max-height: 600px !important;
                 }
 
                 .elgin-feature-image-title {
@@ -400,3 +401,4 @@ The image opens the artwork page in a new tab.
     window.setTimeout(initializeAll, 3000);
 
 })();
+
